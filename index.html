@@ -63,13 +63,13 @@
 
     <div class="thesis-box" style="margin-top:44px;">
       <div class="tb-label">How it works</div>
-      <p style="margin:0 0 10px;">A Python script (<a href="build_normals.py" style="color:var(--teal);">build_normals.py</a>) downloads the full daily storage record for every Wyoming reservoir in Reclamation's RISE database, some going back to the 1950s. For each day of the year it computes the 10th, 25th, 50th, 75th and 90th percentiles of storage over 1991 to 2020 and saves them to a small JSON file. When this page opens, the browser fetches the last 13 months of storage for each reservoir live from the RISE API and compares them with those saved normals.</p>
+      <p style="margin:0 0 10px;">A Jupyter notebook (<a href="build_normals.ipynb" style="color:var(--teal);">build_normals.ipynb</a>), split into explained sections, downloads the full daily storage record for every Wyoming reservoir in Reclamation's RISE database, some going back to the 1950s. For each day of the year it computes the 10th, 25th, 50th, 75th and 90th percentiles of storage over 1991 to 2020 and saves them to a small JSON file. When this page opens, the browser fetches the last 13 months of storage for each reservoir live from the RISE API and compares them with those saved normals.</p>
       <p style="margin:0;">Storage is in acre-feet: one acre-foot covers an acre of land one foot deep, about 326,000 gallons. These are Reclamation reservoirs only; state, municipal and private reservoirs are not included. Recent values are provisional.</p>
     </div>
 
     <p class="eyebrow-label" style="margin-top:40px;">Code</p>
     <div class="code-links">
-      <a href="build_normals.py">build_normals.py</a>
+      <a href="build_normals.ipynb">build_normals.ipynb</a>
       <a href="app.js">app.js</a>
       <a href="data/reservoir_normals.json">Normals (JSON)</a>
       <a href="README.md">README</a>

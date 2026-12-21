@@ -10,7 +10,7 @@ The dashboard is part of my personal website (folder `projects/wyoming-reservoir
 
 The project has two parts:
 
-1. **Python ETL (`build_normals.py`).**
+1. **Python ETL (`build_normals.ipynb`, a Jupyter notebook in explained sections).**
    - Finds every Lake/Reservoir location in Wyoming in the Reclamation RISE API.
    - Downloads each reservoir's full daily storage record.
    - For each day of the year, computes the 10th, 25th, 50th, 75th and 90th percentiles of storage over 1991 to 2020.
@@ -49,11 +49,11 @@ The project has two parts:
 
 ## Requirements
 
-Python 3.10 or newer with `requests`, `pandas`, `numpy` (see `requirements.txt`).
+Python 3.10 or newer with `requests`, `pandas`, `numpy`, `jupyter` (see `requirements.txt`).
 The dashboard itself uses Leaflet 1.9 and plain JavaScript.
 
 ```
 pip install -r requirements.txt
-python build_normals.py
+jupyter nbconvert --to notebook --execute --inplace build_normals.ipynb   # or run the cells in VS Code
 python -m http.server 8000   # then open http://localhost:8000/
 ```

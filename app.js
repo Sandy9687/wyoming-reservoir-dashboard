@@ -1,5 +1,5 @@
 /* Wyoming reservoir storage dashboard.
-   Normals (1991-2020 daily percentiles) come from data/reservoir_normals.json, built by build_normals.py.
+   Normals (1991-2020 daily percentiles) come from data/reservoir_normals.json, built by build_normals.ipynb.
    Recent storage is fetched live from the Bureau of Reclamation RISE API. */
 (function () {
   'use strict';
