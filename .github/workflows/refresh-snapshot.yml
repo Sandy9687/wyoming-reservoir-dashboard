@@ -1,0 +1,29 @@
+name: Refresh reservoir snapshot
+
+# Every day, download recent storage from the Bureau of Reclamation RISE API
+# and commit data/recent_snapshot.json, the fallback the dashboard uses when RISE is down.
+on:
+  schedule:
+    - cron: '30 14 * * *'   # 14:30 UTC, after Reclamation's morning updates
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests jupyter nbconvert
+      - run: jupyter nbconvert --to notebook --execute --inplace update_snapshot.ipynb
+      - name: Commit if the snapshot changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/recent_snapshot.json update_snapshot.ipynb
+          git diff --cached --quiet || git commit -m "Refresh reservoir snapshot"
+          git push

@@ -180,10 +180,34 @@
     }
     return Promise.all([worker(), worker(), worker(), worker()]).then(function () { return failed; });
   }).then(function (failed) {
+    // When RISE is down or some reservoirs fail, fill them from the saved snapshot (data/recent_snapshot.json),
+    // which the build notebook and a daily GitHub Action refresh. The status line says which source is shown.
+    if (!failed) return { failed: 0, snap: 0, built: null };
+    return fetch('data/recent_snapshot.json').then(function (r) { if (!r.ok) throw new Error('no snapshot'); return r.json(); }).then(function (snap) {
+      var used = 0;
+      all.forEach(function (r) {
+        var s = snap.series[String(r.location_id)];
+        if (r.now != null || !s || !s.length) return;
+        r.series = s.map(function (p) { return { x: new Date(p[0] + 'T00:00:00Z'), y: p[1] }; });
+        r.fromSnapshot = true; summarize(r); used++;
+      });
+      return { failed: failed - used, snap: used, built: snap.built_utc };
+    }).catch(function () { return { failed: failed, snap: 0, built: null }; });
+  }).then(function (st) {
     var ok = all.filter(function (r) { return r.now != null; });
     if (!ok.length) throw new Error('none');
-    var latest = new Date(Math.max.apply(null, ok.map(function (r) { return +r.date; })));
-    $('status').textContent = 'Live data through ' + latest.toISOString().slice(0, 10) + ' for ' + ok.length + ' reservoirs' + (failed ? ' (' + failed + ' could not be loaded)' : '') + '.';
+    var live = ok.filter(function (r) { return !r.fromSnapshot; });
+    var msg;
+    if (!live.length) {
+      var through = new Date(Math.max.apply(null, ok.map(function (r) { return +r.date; })));
+      msg = 'The Bureau of Reclamation live service is not responding, so this shows the saved snapshot (data through ' + through.toISOString().slice(0, 10) + ', saved ' + String(st.built).slice(0, 10) + ').';
+    } else {
+      var latest = new Date(Math.max.apply(null, live.map(function (r) { return +r.date; })));
+      msg = 'Live data through ' + latest.toISOString().slice(0, 10) + ' for ' + live.length + ' reservoirs' +
+        (st.snap ? '; ' + st.snap + ' from the saved snapshot of ' + String(st.built).slice(0, 10) : '') +
+        (st.failed ? ' (' + st.failed + ' could not be loaded)' : '') + '.';
+    }
+    $('status').textContent = msg;
     render();
     var h = decodeURIComponent(location.hash.slice(1));
     var pick = ok.filter(function (r) { return String(r.location_id) === h; })[0] ||
