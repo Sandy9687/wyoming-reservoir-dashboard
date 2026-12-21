@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wyoming reservoir storage dashboard | Sandip Pantha</title>
+<meta name="description" content="Live dashboard of Bureau of Reclamation reservoir storage in Wyoming, compared with the 1991 to 2020 normal for each day.">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../explorer/leaflet/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="nav">
+  <div class="nav-inner">
+    <a href="../../index.html#top" class="nav-mark"><b>S. Pantha</b> · GISc &amp; ENR</a>
+    <ul class="nav-links"><li><a href="../../projects.html">Projects</a></li><li><a href="../../index.html#research">Research</a></li><li><a href="../../index.html#contact">Contact</a></li></ul>
+  </div>
+</header>
+
+<section class="subhero">
+  <div class="hero-scrim"></div>
+  <div class="wrap" style="position:relative;">
+    <a class="back-link" href="../../projects.html">← Back to projects</a>
+    <h1>Wyoming reservoir storage dashboard</h1>
+    <div class="subhero-meta"><span>Live dashboard</span><span>Python ETL · JavaScript · Leaflet</span><span>Bureau of Reclamation RISE API</span></div>
+  </div>
+</section>
+
+<section style="padding-top:44px;">
+  <div class="wrap">
+    <p style="font-size:16.5px;max-width:800px;color:var(--text);margin:0 0 22px;">How much water is stored behind Wyoming's federal dams today, and is that more or less than usual for this time of year? The dashboard loads the latest daily storage for each Bureau of Reclamation reservoir in Wyoming and compares it with the 1991 to 2020 range for the same date.</p>
+
+    <div class="dash-controls">
+      <label for="basin">Basin</label>
+      <select id="basin"><option value="all">All basins</option></select>
+      <span id="status" class="dash-status" role="status">Loading live storage from Reclamation…</span>
+    </div>
+
+    <div class="stat-row" id="kpis">
+      <div class="stat"><b id="k-total">–</b><span>acre-feet stored now in the reservoirs shown</span></div>
+      <div class="stat"><b id="k-pct">–</b><span>of the combined median storage for today's date</span></div>
+      <div class="stat"><b id="k-above">–</b><span>reservoirs above their median for the date</span></div>
+      <div class="stat"><b id="k-below">–</b><span>reservoirs below their median for the date</span></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-card"><p class="panel-label">Map: color is % of median for the date, size is storage</p><div id="map" role="application" aria-label="Map of Wyoming reservoirs"></div></div>
+      <div class="dash-card"><p class="panel-label">Storage as % of median for the date</p><div id="bars" class="bars" role="list"></div></div>
+    </div>
+
+    <div class="dash-card" style="margin-top:20px;">
+      <div id="detail-head"><p class="panel-label">Reservoir detail</p><h3 id="d-name">Select a reservoir</h3><p id="d-sub" class="prose" style="margin:0;">Click a reservoir on the map or in the list.</p></div>
+      <div id="d-chart" class="chart"></div>
+    </div>
+
+    <h3 class="sub-h">All reservoirs</h3>
+    <div class="table-scroll">
+      <table class="data-table" id="tbl">
+        <thead><tr><th>Reservoir</th><th>Basin</th><th>Storage (af)</th><th>Date</th><th>Median for date (af)</th><th>% of median</th><th>Change in 30 days (af)</th><th>Record high (af)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="thesis-box" style="margin-top:44px;">
+      <div class="tb-label">How it works</div>
+      <p style="margin:0 0 10px;">A Python script (<a href="build_normals.py" style="color:var(--teal);">build_normals.py</a>) downloads the full daily storage record for every Wyoming reservoir in Reclamation's RISE database, some going back to the 1950s. For each day of the year it computes the 10th, 25th, 50th, 75th and 90th percentiles of storage over 1991 to 2020 and saves them to a small JSON file. When this page opens, the browser fetches the last 13 months of storage for each reservoir live from the RISE API and compares them with those saved normals.</p>
+      <p style="margin:0;">Storage is in acre-feet: one acre-foot covers an acre of land one foot deep, about 326,000 gallons. These are Reclamation reservoirs only; state, municipal and private reservoirs are not included. Recent values are provisional.</p>
+    </div>
+
+    <p class="eyebrow-label" style="margin-top:40px;">Code</p>
+    <div class="code-links">
+      <a href="build_normals.py">build_normals.py</a>
+      <a href="app.js">app.js</a>
+      <a href="data/reservoir_normals.json">Normals (JSON)</a>
+      <a href="README.md">README</a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap footer-bottom"><span>© 2026 Sandip Pantha</span><span>University of Wyoming · Laramie, WY</span></div></footer>
+<script src="../../explorer/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
